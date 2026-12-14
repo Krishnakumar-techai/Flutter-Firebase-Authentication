@@ -7,7 +7,7 @@ A user authentication application built with **Flutter** and **Firebase**. It de
 - **Sign up:** Create an account with a name, email address, and password.
 - **Login:** Authenticate with Firebase Email/Password Authentication.
 - **Forgot password:** Request a password reset email.
-- **Authentication gate:** Listen to the user's authentication state and show the appropriate screen.
+- **Authentication state:** Listen to the user's authentication state and show the appropriate screen.
 - **User profile:** Display the signed-in user's details.
 - **Cloud Firestore:** Store and retrieve user profile data.
 - **Logout:** Sign out of the current session.
@@ -33,7 +33,7 @@ The sign-up flow creates an account with Firebase Authentication. After account 
 The login form uses Firebase Authentication's email/password sign-in method. Firebase validates the credentials and establishes the authenticated session.
 
 ### 4. Authentication state
-An authentication gate listens to `FirebaseAuth.instance.authStateChanges()`. It displays the authenticated home screen when a user is signed in, and the login screen when no user is signed in.
+A stream listener uses `FirebaseAuth.instance.authStateChanges()`. It displays the authenticated home screen when a user is signed in, and the login screen when no user is signed in.
 
 ### 5. Password recovery
 The forgot-password flow calls Firebase Authentication's password-reset email function for the entered email address.
@@ -60,7 +60,7 @@ The logout action calls Firebase Authentication's sign-out method. The authentic
    ```
 
 3. Configure the app with your Firebase project. If using your own Firebase project, run `flutterfire configure` and enable **Email/Password** under Firebase Authentication.
-4. Create a Cloud Firestore database and apply appropriate security rules. For per-user profile documents, restrict reads and writes so an authenticated user can access only their own `users/{uid}` document.
+4. Create a Cloud Firestore database and apply security rules that let an authenticated user access only their own `users/{uid}` document.
 5. Run the web app in Chrome:
 
    ```bash
@@ -69,11 +69,9 @@ The logout action calls Firebase Authentication's sign-out method. The authentic
 
 ## Demo video
 
-**Demo recording:** To be added.
+[Watch the project demo](demo/flutter-firebase-auth-demo.mp4)
 
-After recording a walkthrough of registration, login, password reset, the home screen/profile, and logout, upload the video (for example, as an unlisted YouTube video) and replace this section with the video link:
-
-[Watch the project demo](ADD_DEMO_VIDEO_LINK_HERE)
+The demo walks through the authentication screens and user home screen. Email addresses in the recording have been blurred for privacy.
 
 ## Developer
 
