@@ -1,77 +1,129 @@
 # Flutter Firebase Authentication App
 
-A user authentication application built with **Flutter** and **Firebase**. It demonstrates account registration, email/password login, password recovery, authentication session handling, user profile storage, and logout.
+A Flutter application that provides email-and-password authentication with Firebase. Users can create an account, sign in, reset a forgotten password, view their profile, and sign out.
 
 ## Features
 
-- **Sign up:** Create an account with a name, email address, and password.
-- **Login:** Authenticate with Firebase Email/Password Authentication.
-- **Forgot password:** Request a password reset email.
-- **Authentication state:** Listen to the user's authentication state and show the appropriate screen.
-- **User profile:** Display the signed-in user's details.
-- **Cloud Firestore:** Store and retrieve user profile data.
-- **Logout:** Sign out of the current session.
-- **Input validation and error feedback:** Provide feedback for invalid or unsuccessful form submissions.
+- **Create account:** Register with a name, email address, password, and password confirmation.
+- **Form validation:** Check required fields, email format, minimum password length, and password confirmation before submitting.
+- **Password visibility:** Show or hide password fields while entering credentials.
+- **Sign in:** Authenticate using Firebase Email/Password Authentication.
+- **Password recovery:** Send a password-reset link and display a confirmation message asking the user to check their email.
+- **Friendly error messages:** Display validation and authentication feedback beside the relevant form fields.
+- **Authentication state:** Automatically show the login or home screen based on the current Firebase session.
+- **User profile:** Save and retrieve profile information from Cloud Firestore.
+- **Retry profile loading:** Retry the profile request if the profile cannot be loaded.
+- **Sign out:** End the current Firebase session from the home screen.
 
-## Technologies
+## Tech stack
 
-- Flutter and Dart
+- Flutter
+- Dart
 - Firebase Core
 - Firebase Authentication
 - Cloud Firestore
-- Visual Studio Code
 
-## How it is implemented
+## Project structure
 
-### 1. Firebase initialization
-The app initializes Firebase when it starts, using the generated `firebase_options.dart` configuration file.
+The application code is organized by responsibility:
 
-### 2. Registration
-The sign-up flow creates an account with Firebase Authentication. After account creation, the app updates the Firebase user's display name and writes the user's profile information to the Firestore `users` collection, keyed by the Firebase UID.
+```text
+lib/
+├── main.dart
+├── app.dart
+├── firebase_options.dart
+├── screens/
+│   ├── login_screen.dart
+│   ├── signup_screen.dart
+│   ├── forgot_password_screen.dart
+│   └── home_screen.dart
+├── services/
+│   └── auth_service.dart
+└── widgets/
+    └── auth_button.dart
+```
 
-### 3. Login
-The login form uses Firebase Authentication's email/password sign-in method. Firebase validates the credentials and establishes the authenticated session.
+- **main.dart:** Initializes Flutter and Firebase before starting the application.
+- **app.dart:** Configures the application theme and authentication-state navigation.
+- **screens/:** Contains the login, registration, password recovery, and home screens.
+- **services/auth_service.dart:** Keeps Firebase Authentication and Firestore operations separate from the UI.
+- **widgets/auth_button.dart:** Provides a reusable, consistently styled authentication button.
 
-### 4. Authentication state
-A stream listener uses `FirebaseAuth.instance.authStateChanges()`. It displays the authenticated home screen when a user is signed in, and the login screen when no user is signed in.
+## Authentication flow
 
-### 5. Password recovery
-The forgot-password flow calls Firebase Authentication's password-reset email function for the entered email address.
+### 1. Create an account
 
-### 6. User profile storage
-Cloud Firestore stores and retrieves profile information such as the user's name, email, and account creation timestamp. The user document ID is the authenticated user's UID.
+The registration screen validates the user's name, email, password, and confirmation password. The email is trimmed before it is sent to Firebase. Password values are passed unchanged, so intentional leading or trailing spaces are preserved.
 
-### 7. Logout
-The logout action calls Firebase Authentication's sign-out method. The authentication-state listener then returns the app to the login screen.
+Firebase Authentication creates the account. The app then updates the user's display name and stores the profile in the Firestore `users` collection, using the Firebase UID as the document ID.
 
-## Run locally
+### 2. Sign in
 
-### Prerequisites
+The login screen validates the email and password fields, then calls Firebase Authentication's email-and-password sign-in method. Authentication errors are translated into readable messages.
+
+### 3. Authentication state
+
+The app listens to `FirebaseAuth.instance.authStateChanges()`. When a user is signed in, the home screen is displayed; otherwise, the login screen is shown.
+
+### 4. Reset a forgotten password
+
+The password recovery screen validates the email address and calls Firebase Authentication's password-reset email method. After the request succeeds, the screen confirms that the user should check their inbox and spam folder.
+
+### 5. Load the profile
+
+The home screen retrieves the signed-in user's document from the Firestore `users` collection. If the request fails or no profile document is available, the user can retry loading it.
+
+### 6. Sign out
+
+The logout action calls Firebase Authentication's sign-out method. The authentication-state listener then returns the user to the login screen.
+
+## Firebase setup
+
+### Requirements
+
 - Flutter SDK
 - A Firebase project
-- Firebase CLI and FlutterFire CLI (for configuring a new environment)
+- Firebase CLI
+- FlutterFire CLI
 
-### Setup
-1. Clone this repository.
-2. From the project directory, run:
+### Configure the project
+
+1. Clone this repository and open the project directory.
+2. Install the Flutter dependencies:
 
    ```bash
    flutter pub get
    ```
 
-3. Configure the app with your Firebase project. If using your own Firebase project, run `flutterfire configure` and enable **Email/Password** under Firebase Authentication.
-4. Create a Cloud Firestore database and apply security rules that let an authenticated user access only their own `users/{uid}` document.
-5. Run the web app in Chrome:
+3. Connect the app to your Firebase project. If configuring a new Firebase project, run:
 
    ```bash
-   flutter run -d chrome
+   flutterfire configure
    ```
 
-## Demo video
+4. In the Firebase Console, enable **Email/Password** under **Authentication → Sign-in method**.
+5. Create a Cloud Firestore database.
+6. Configure Firestore security rules so authenticated users can read and write only their own `users/{uid}` document. Do not use open read/write rules in a production app.
 
-[Watch the project demo](demo/flutter-firebase-auth-demo.mp4)
+## Run the application
 
-The demo walks through the authentication screens and user home screen. Email addresses in the recording have been blurred for privacy.
+To run the app in Chrome:
+
+```bash
+flutter run -d chrome
+```
+
+To check the project for Dart and Flutter issues:
+
+```bash
+flutter analyze
+```
+
+## Demo
+
+[Watch the application demo](demo/flutter-firebase-auth-demo.mp4)
+
+The demo shows the authentication screens and the signed-in home screen.
 
 ## Developer
 
