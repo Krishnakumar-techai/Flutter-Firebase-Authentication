@@ -60,11 +60,11 @@ class AuthService {
       'updatedAt': FieldValue.serverTimestamp(),
     };
     await ref.set(profile, SetOptions(merge: true));
-    return {
+    final saved = await ref.get();
+    return saved.data() ?? {
       'uid': user.uid,
       'name': name,
       'email': email,
-      'createdAt': existing['createdAt'],
     };
   }
 
