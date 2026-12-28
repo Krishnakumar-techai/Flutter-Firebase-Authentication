@@ -108,7 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\\s+')).where((part) => part.isNotEmpty);
+    final parts = name.trim().split(RegExp(r'\s+')).where((part) => part.isNotEmpty);
     if (parts.isEmpty) return 'U';
     return parts.take(2).map((part) => part[0].toUpperCase()).join();
   }
